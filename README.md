@@ -1,35 +1,127 @@
 # dotfiles
-System Configuration (vim, tmux, zsh(oh-my-zsh)) for a Mac
 
-## Setup
-1. Setup `oh-my-zsh` using
+System configuration (nvim, vim, tmux, bash, starship) for macOS and Linux/WSL.
+
+## Quick Setup
+
+Run the setup script to automatically install dependencies and configure everything:
+
 ```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+# Clone the repo first if you haven't already
+git clone ssh://git@github.com/uditnbansal/dotfiles.git ~/.config/dotfiles
+
+# Run the setup script
+~/.config/dotfiles/setup.sh
 ```
-2. Install the powerline10k theme for zsh
+
+The script will:
+- Install required packages (neovim, tmux, ripgrep, zoxide, fzf, etc.)
+- Install Starship prompt
+- Install Rust toolchain
+- Install tree-sitter-cli for Neovim
+- Clone and setup git submodules (tmux plugin manager)
+- Create all necessary symlinks
+
+## Manual Setup
+
+If you prefer to set things up manually:
+
+### 1. Install Dependencies
+
+**macOS:**
 ```bash
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git $ZSH_CUSTOM/themes/powerlevel10k
-```
-3. Install `hack-nerd-font`
-```bash
+brew install vim neovim tmux ripgrep zoxide git curl unzip python3 nodejs npm
 brew tap homebrew/cask-fonts
-brew cask install font-hack-nerd-font
+brew install --cask font-hack-nerd-font
 ```
-4. Also make sure you have `tmux`, `vim` installed
+
+**Ubuntu/Debian:**
 ```bash
-brew install vim tmux
+sudo apt update
+sudo apt install -y vim tmux git curl unzip build-essential \
+    python3 python3-pip nodejs npm ripgrep zoxide
+
+# Neovim (latest from PPA)
+sudo add-apt-repository ppa:neovim-ppa/unstable
+sudo apt update && sudo apt install -y neovim
 ```
-5. Clone this repo into ~/.config/
+
+### 2. Install Starship Prompt
 ```bash
-git clone https://github.com/uditnbansal/dotfiles.git $HOME/.config/dotfiles
+curl -sS https://starship.rs/install.sh | sh
 ```
-6. Create symlinks to point to the files in the dotfiles repo
+
+### 3. Install fzf (from git for better shell integration)
+```bash
+mkdir -p ~/.local/third-party
+git clone --depth 1 https://github.com/junegunn/fzf.git ~/.local/third-party/fzf
+~/.local/third-party/fzf/install
+```
+
+### 4. Install Rust (for tree-sitter, etc.)
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+### 5. Install tree-sitter-cli (for Neovim parsers)
+```bash
+npm i -g tree-sitter-cli
+```
+
+### 6. Clone Dotfiles
+```bash
+git clone ssh://git@github.com/uditnbansal/dotfiles.git ~/.config/dotfiles
+cd ~/.config/dotfiles
+git submodule update --init --recursive
+```
+
+### 7. Create Symlinks
 ```bash
 DOTFILES=$HOME/.config/dotfiles
 cd $HOME
-ln -s {$DOTFILES/,.}vim
-ln -s {.vim/,.}vimrc
-ln -s {$DOTFILES/tmux/,.}tmux.conf
-ln -s {$DOTFILES/shell/,.}zshrc
-ln -s {$DOTFILES/,.}gitconfig
+
+# Shell
+ln -sf $DOTFILES/shell/bash/bashrc .bashrc
+
+# Git
+ln -sf $DOTFILES/gitconfig .gitconfig
+
+# Tmux
+ln -sf $DOTFILES/tmux/tmux.conf .tmux.conf
+
+# Neovim
+ln -sf $DOTFILES/nvim ~/.config/nvim
+
+# Starship
+ln -sf $DOTFILES/shell/starship.toml ~/.config/starship.toml
+
+# Vim (legacy)
+ln -sf $DOTFILES/vim .vim
+ln -sf .vim/vimrc .vimrc
+```
+
+## Post-Setup
+
+1. Restart your terminal or run `source ~/.bashrc`
+2. Open tmux and press `prefix + I` to install tmux plugins
+3. Open nvim and let lazy.nvim install plugins automatically
+
+## Structure
+
+```
+dotfiles/
+├── gitconfig           # Git configuration
+├── nvim/               # Neovim configuration
+├── shell/
+│   ├── bash/           # Bash-specific configs
+│   │   └── bashrc      # Main bashrc
+│   ├── aliases.sh      # Shell aliases
+│   ├── exports.sh      # Environment variables
+│   ├── functions.sh    # Shell functions
+│   └── starship.toml   # Starship prompt config
+├── tmux/
+│   ├── tmux.conf       # Tmux configuration
+│   └── tpm/            # Tmux Plugin Manager (submodule)
+├── vim/                # Vim configuration (legacy)
+└── setup.sh            # Automated setup script
 ```
