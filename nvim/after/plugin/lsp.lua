@@ -1,83 +1,67 @@
-local lsp_zero = require('lsp-zero')
+-- Optional: keep lsp-zero just for default keymaps + cmp actions
+local lsp_zero = require("lsp-zero")
 
-lsp_zero.on_attach(function(_, bufnr)
-  lsp_zero.default_keymaps({ buffer = bufnr })
-end)
-
-local mason = require('mason')
-local mason_config = require('mason-lspconfig')
-
-mason.setup({})
-
-mason_config.setup({
-  -- Replace the language servers listed here
-  -- with the ones you want to install
-  -- ensure_installed = { 'lua_ls', 'pylsp', 'bashls' },
-  handlers = {
-    lsp_zero.default_setup,
-  },
+-- Global on_attach for keymaps (applies to every server)
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    -- args.buf is the buffer number
+    lsp_zero.default_keymaps({ buffer = args.buf })
+  end,
 })
 
--- setup various language servers
-local lsp_config = require('lspconfig')
-lsp_config.lua_ls.setup({
+-- Mason: installs LSP servers
+require("mason").setup({})
+
+-- mason-lspconfig: bridge between mason packages and lsp server names
+require("mason-lspconfig").setup({
+  -- you can uncomment to ensure these are installed
+  -- ensure_installed = { "lua_ls", "bashls", "pylsp" },
+})
+
+-- Server-specific settings (merge with defaults shipped by nvim-lspconfig)
+vim.lsp.config("lua_ls", {
   settings = {
     Lua = {
       completion = {
-        callSnippet = 'Replace',
+        callSnippet = "Replace",
       },
-      diagnostics = { disable = { 'missing-fields' } },
-    }
-  }
+      diagnostics = {
+        disable = { "missing-fields" },
+      },
+    },
+  },
 })
-lsp_config.bashls.setup({})
-lsp_config.pylsp.setup {
+
+vim.lsp.config("bashls", {})
+
+vim.lsp.config("pylsp", {
   settings = {
     pylsp = {
       plugins = {
         pycodestyle = {
-          ignore = { 'W391', 'W503' },
-          maxLineLength = 100
-        }
-      }
-    }
-  }
-}
--- lsp_config.clangd.setup({
---   single_file_support = false
--- })
--- lsp_config.ccls.setup ({
---   init_options = {
---     index = {
---       threads = 1;
---     };
---     clang = {
---       excludeArgs = { '-frounding-math' };
---       extraArgs = {
---         '--gcc-toolchain=/spare/local/condacem/.micromamba/northmoore_common/python_bf587cbc599faf86305ead85e40cc5e8/',
---         '-I/spare/local/condacem/.micromamba/northmoore_common/python_bf587cbc599faf86305ead85e40cc5e8/include/c++/v1/'
---       };
---     };
---   }
--- })
+          ignore = { "W391", "W503" },
+          maxLineLength = 100,
+        },
+      },
+    },
+  },
+})
 
-local cmp = require('cmp')
-local cmp_action = require('lsp-zero').cmp_action()
+-- Enable (auto-start) these servers when their filetypes open
+vim.lsp.enable({ "lua_ls", "bashls", "pylsp" })
+
+-- CMP (completion)
+local cmp = require("cmp")
+local cmp_action = lsp_zero.cmp_action()
 
 cmp.setup({
   mapping = cmp.mapping.preset.insert({
-    -- `Enter` key to confirm completion
-    ['<CR>'] = cmp.mapping.confirm({ select = false }),
-
-    -- Ctrl+Space to trigger completion menu
-    ['<C-Space>'] = cmp.mapping.complete(),
-
-    -- Navigate between snippet placeholder
-    ['<C-f>'] = cmp_action.luasnip_jump_forward(),
-    ['<C-b>'] = cmp_action.luasnip_jump_backward(),
-
-    -- Scroll up and down in the completion documentation
-    ['<C-u>'] = cmp.mapping.scroll_docs(-4),
-    ['<C-d>'] = cmp.mapping.scroll_docs(4),
-  })
+    ["<CR>"] = cmp.mapping.confirm({ select = false }),
+    ["<C-Space>"] = cmp.mapping.complete(),
+    ["<C-f>"] = cmp_action.luasnip_jump_forward(),
+    ["<C-b>"] = cmp_action.luasnip_jump_backward(),
+    ["<C-u>"] = cmp.mapping.scroll_docs(-4),
+    ["<C-d>"] = cmp.mapping.scroll_docs(4),
+  }),
 })
+
