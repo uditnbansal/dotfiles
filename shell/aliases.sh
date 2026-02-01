@@ -9,7 +9,7 @@ alias learn="cd $LEARN"
 # Shorthand
 alias ..="cd .."
 alias activate="source $ACTIVATE"
-alias b="clawdbot"
+alias b="openclaw"
 alias g="git"
 alias gssh="gcloud compute ssh"
 alias h="hostname"
