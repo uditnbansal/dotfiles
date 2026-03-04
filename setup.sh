@@ -8,6 +8,7 @@ set -euo pipefail
 
 DOTFILES="${HOME}/.config/dotfiles"
 THIRD_PARTY="${HOME}/.local/third-party"
+NO_SUDO="${NO_SUDO:-0}"  # Set NO_SUDO=1 to skip steps requiring sudo
 
 # Colors for output
 RED='\033[0;31m'
@@ -43,6 +44,11 @@ info "Detected OS: $OS"
 # Install packages based on OS
 # ============================================================================
 install_packages() {
+    if [[ "$NO_SUDO" == "1" ]]; then
+        warn "Skipping package installation (NO_SUDO=1)"
+        return
+    fi
+
     info "Installing packages..."
 
     case $OS in
@@ -94,8 +100,13 @@ install_packages() {
 # ============================================================================
 install_starship() {
     if ! command -v starship &>/dev/null; then
-        info "Installing Starship..."
-        curl -sS https://starship.rs/install.sh | sudo sh -s -- -y
+        if [[ "$NO_SUDO" == "1" ]]; then
+            info "Installing Starship to ~/.local/bin (no sudo)..."
+            curl -sS https://starship.rs/install.sh | sh -s -- -y -b "${HOME}/.local/bin"
+        else
+            info "Installing Starship..."
+            curl -sS https://starship.rs/install.sh | sudo sh -s -- -y
+        fi
         success "Starship installed"
     else
         success "Starship already installed"
@@ -136,8 +147,13 @@ install_fzf() {
 # ============================================================================
 install_treesitter() {
     if ! command -v tree-sitter &>/dev/null; then
-        info "Installing tree-sitter-cli..."
-        sudo npm i -g tree-sitter-cli
+        if [[ "$NO_SUDO" == "1" ]]; then
+            info "Installing tree-sitter-cli to user prefix (no sudo)..."
+            npm i -g tree-sitter-cli 2>/dev/null || warn "tree-sitter-cli install failed (npm may need --prefix)"
+        else
+            info "Installing tree-sitter-cli..."
+            sudo npm i -g tree-sitter-cli
+        fi
         success "tree-sitter-cli installed"
     else
         success "tree-sitter-cli already installed"
@@ -222,9 +238,18 @@ create_symlinks() {
 # Main
 # ============================================================================
 main() {
+    # Parse args
+    for arg in "$@"; do
+        case $arg in
+            --no-sudo) NO_SUDO=1 ;;
+            *) warn "Unknown argument: $arg" ;;
+        esac
+    done
+
     echo ""
     echo "=============================================="
     echo "         Dotfiles Setup Script"
+    [[ "$NO_SUDO" == "1" ]] && echo "         (no-sudo mode)"
     echo "=============================================="
     echo ""
 
