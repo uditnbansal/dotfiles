@@ -11,7 +11,7 @@
   bn = rev-parse --abbrev-ref HEAD
   c = checkout
   ch = checkout --force HEAD
-  cm = checkout master
+  cm = checkout main
   co = commit
   cp = cherry-pick
   ctag = describe --tags --abbrev=0
@@ -24,7 +24,7 @@
   pl = pull
   ph = push
   reb = rebase
-  rebm = rebase master
+  rebm = rebase main
   res = reset
   s = show --stat
   sh = show

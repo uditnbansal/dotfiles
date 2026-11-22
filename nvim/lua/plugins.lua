@@ -81,11 +81,21 @@ return {
 			end
 
 			configs.setup({
-				ensure_installed = { "lua", "bash", "python" },
+				ensure_installed = { "lua", "bash", "python", "markdown", "markdown_inline" },
 				highlight = { enable = true },
 				indent = { enable = true },
 			})
 		end,
+	},
+
+	-- Render Markdown directly in the editing buffer
+	{
+		"MeanderingProgrammer/render-markdown.nvim",
+		dependencies = {
+			"nvim-treesitter/nvim-treesitter",
+			"nvim-tree/nvim-web-devicons",
+		},
+		opts = {},
 	},
 
 	-- Undotree
