@@ -201,8 +201,8 @@ return {
 
 	-- hop (for quick movements)
 	{
-		"phaazon/hop.nvim",
-		branch = "v2",
+		"smoka7/hop.nvim",
+		version = "*",
 		config = function()
 			local hop = require("hop")
 			local directions = require("hop.hint").HintDirection
